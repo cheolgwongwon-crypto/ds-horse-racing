@@ -12,7 +12,7 @@ endif
 # rom header information
 GAME_TITLE     := DERBY DS
 GAME_SUBTITLE1 := Horse Racing Simulator
-GAME_SUBTITLE2 := v1.0.0 by cheolgwongwon-crypto
+GAME_SUBTITLE2 := v1.0.1 by cheolgwongwon-crypto
 
 include $(DEVKITARM)/ds_rules
 

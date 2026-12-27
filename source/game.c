@@ -958,7 +958,7 @@ static void render_bottom_title(Game *g, uint16_t *fb)
 
     buf[0] = 0; str_cat(buf, "SELECT: SOUND "); str_cat(buf, g->sound_on ? "ON" : "OFF");
     gfx_text_center(fb, 128, 169, buf, PIX15(16, 20, 30), 1);
-    gfx_text_center(fb, 128, 180, "V1.0.0", PIX15(12, 16, 24), 1);
+    gfx_text_center(fb, 128, 180, "V1.0.1", PIX15(12, 16, 24), 1);
 }
 
 static void stat_bar(uint16_t *fb, int x, int y, int w, int val, uint16_t col)

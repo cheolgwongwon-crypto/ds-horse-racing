@@ -73,7 +73,7 @@ GitHub Actions가 `main` 브랜치에 푸시할 때마다 `.nds` ROM을 자동�
 1. GitHub **Releases**(또는 Actions 아티팩트)에서 **`ds-horse-racing.nds`** 를 내려받습니다.
 2. SD카드의 **`sd:/roms/nds/`** 폴더에 복사합니다. (폴더가 없으면 만드세요)
 3. DSi에서 **TWiLight Menu++** 를 실행하고 ROM 목록에서 **DERBY DS** 를 선택합니다.
-   (배너: `DERBY DS` / `Horse Racing Simulator` / `v1.0.0 by cheolgwongwon-crypto`)
+   (배너: `DERBY DS` / `Horse Racing Simulator` / `v1.0.1 by cheolgwongwon-crypto`)
 
 ### 에뮬레이터
 
@@ -91,7 +91,15 @@ GitHub Actions가 `main` 브랜치에 푸시할 때마다 `.nds` ROM을 자동�
 - **고정 60fps 루프**: `swiWaitForVBlank()` 동기화, ARM9(67MHz)에서 한 프레임 렌더링이 여유롭게 끝납니다.
 - **오디오**: ARM7 사운드 드라이버를 통한 PSG 채널(사각파 4 + 노이즈 1)만 사용, 외부 파일 없음.
 - **입력**: `scanKeys()` 키패드 + `touchRead()` 터치(좌표 보정 포함).
-- **랜덤 시드**: 부팅 직후 자유 실행 타이머(`TIMER_DATA(3)`) 값을 섞어 매번 다른 레이스가 나옵니다.
+- **랜덤 시드**: calico(libnds v2)의 하드웨어 타이머 2·3은 시스템 틱 스케줄러가 쓰므로 건드리지 않고,
+  `tickGetCount()` + `REG_VCOUNT` + 프레임 카운터를 섞어 매번 다른 레이스가 나옵니다.
+- **전원 관리**: `while (pmMainLoop())` 루프로 calico가 덮개 절전·전원 버튼·소프트 리셋을 처리합니다.
+  2D 하드웨어는 `powerOn(POWER_ALL_2D)`를 `videoSetMode()`보다 먼저 켭니다.
+
+## 변경 기록
+
+- **v1.0.1** — melonDS·실기기에서 게임이 바로 튕기던 크래시 수정. calico가 예약해 둔 하드웨어 타이머 3(`TIMER_DATA(3)`/`TIMER_CR(3)`)을 RNG 시드용으로 덮어쓰던 코드를 제거하고 `tickGetCount()` 기반 시드로 교체, 루프를 `while (pmMainLoop())`로 변경, `powerOn(POWER_ALL_2D)`를 비디오 초기화보다 먼저 호출.
+- **v1.0.0** — 첫 릴리스.
 
 ## 자동 빌드 (GitHub Actions)
 
@@ -109,8 +117,8 @@ Pickle GitHub 앱처럼 `workflows` 권한이 없는 토큰은 워크플로 파�
 
 ```bash
 # 새 버전 릴리스
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
 ## 직접 빌드하기
