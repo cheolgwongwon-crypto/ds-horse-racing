@@ -1,0 +1,76 @@
+name: Build NDS ROM
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build ROM with devkitARM (devkitpro/devkitarm)
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -w /work \
+            devkitpro/devkitarm:latest \
+            make -j"$(nproc)"
+
+      - name: Verify ROM output
+        run: |
+          test -s ds-horse-racing.nds
+          ls -l ds-horse-racing.nds
+          sha256sum ds-horse-racing.nds | tee ds-horse-racing.nds.sha256
+
+      - name: Upload ROM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ds-horse-racing-nds
+          path: |
+            ds-horse-racing.nds
+            ds-horse-racing.nds.sha256
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: DERBY DS ${{ github.ref_name }}
+          files: |
+            ds-horse-racing.nds
+            ds-horse-racing.nds.sha256
+          body: |
+            ## 🐎 DERBY DS ${{ github.ref_name }} — 닌텐도 DS / DSi 경마 시뮬레이터
+
+            devkitARM + libnds로 자동 빌드된 `.nds` 홈브루 ROM입니다.
+
+            ### 내려받기
+            - **`ds-horse-racing.nds`** — ROM 본체 (TWiLight Menu++ 등에서 실행)
+            - `ds-horse-racing.nds.sha256` — 체크섬
+
+            ### DSi에 넣는 방법 (TWiLight Menu++)
+            1. 위 `.nds` 파일을 내려받습니다.
+            2. SD카드의 `sd:/roms/nds/` 폴더에 복사합니다. (폴더가 없으면 만드세요)
+            3. DSi에서 TWiLight Menu++를 실행하고 목록에서 **DERBY DS**를 선택합니다.
+
+            에뮬레이터(melonDS, DeSmuME, Lemuroid 등)에서는 파일을 열기만 하면 됩니다.
+
+            ### 조작
+            - **터치**: 말 선택, `-100 / +100 / HALF / ALL` 베팅, `START RACE`, 경주 중 `CHEER!`
+            - **방향키 ↑↓**: 말 선택 · **←→**: 베팅 ±100 · **L / R**: HALF / ALL
+            - **A / START**: 레이스 시작 · 결과 화면에서 `NEXT RACE`
+            - **A / B / L / R (경주 중)**: 응원 부스트 (게이지가 가득 찼을 때)
+            - **SELECT**: 소리 켜기/끄기 (아래 화면 우상단 스피커 아이콘도 동일)
+
+            자세한 설명과 빌드 방법은 [README](https://github.com/${{ github.repository }}#readme)를 참고하세요.
+          generate_release_notes: false
